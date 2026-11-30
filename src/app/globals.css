@@ -1,0 +1,72 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --bg-whitish: #f7f6f2;
+    --bg-surface: #ffffff;
+    --bg-muted: #eeece6;
+    --ink-charcoal: #17191c;
+    --ink-graphite: #25292e;
+    --ink-secondary: #525862;
+    --border-soft: #e3e0d7;
+    --accent-bronze: #9a6e2f;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: var(--bg-whitish);
+    color: var(--ink-charcoal);
+    font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  ::selection {
+    background-color: #17191c;
+    color: #f7f6f2;
+  }
+}
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-up {
+  animation: fadeUp 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.font-serif-display {
+  font-family: var(--font-serif), Georgia, serif;
+}
+
+.font-mono-code {
+  font-family: var(--font-mono), ui-monospace, SFMono-Regular, monospace;
+}
+
+.editorial-grid-bg {
+  background-image: radial-gradient(#d8d4c8 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+.card-lift {
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.25s ease,
+    background-color 0.25s ease;
+}
+
+.card-lift:hover {
+  transform: translateY(-3px);
+  border-color: #b8b2a4;
+  box-shadow: 0 14px 30px -14px rgba(23, 25, 28, 0.14);
+}
