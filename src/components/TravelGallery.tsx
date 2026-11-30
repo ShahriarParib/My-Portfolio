@@ -1,7 +1,7 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
-import { ChevronLeft, ChevronRight, MapPin, Images, X } from "lucide-react";
+import { useState, useEffect, useCallback, useRef } from "react";
+import { ChevronLeft, ChevronRight, MapPin, X } from "lucide-react";
 import { TRAVEL_PLACES, type TravelPlace } from "@/data/portfolio";
 
 const REGIONS: Array<"All" | TravelPlace["region"]> = [
@@ -11,10 +11,163 @@ const REGIONS: Array<"All" | TravelPlace["region"]> = [
   "Beaches & Chattogram",
 ];
 
+interface TravelCardProps {
+  place: TravelPlace;
+  onOpenLightbox: (place: TravelPlace, index: number) => void;
+}
+
+function TravelCard({ place, onOpenLightbox }: TravelCardProps) {
+  const [activeIdx, setActiveIdx] = useState(0);
+  const startXRef = useRef<number | null>(null);
+  const didSwipeRef = useRef(false);
+
+  const count = place.images.length;
+  const hasMultiple = count > 1;
+
+  const goPrev = () => {
+    setActiveIdx((i) => (i - 1 + count) % count);
+  };
+
+  const goNext = () => {
+    setActiveIdx((i) => (i + 1) % count);
+  };
+
+  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!hasMultiple) return;
+    startXRef.current = e.clientX;
+    didSwipeRef.current = false;
+  };
+
+  const handlePointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!hasMultiple || startXRef.current === null) return;
+    const diff = e.clientX - startXRef.current;
+    startXRef.current = null;
+    if (Math.abs(diff) > 35) {
+      didSwipeRef.current = true;
+      if (diff < 0) goNext();
+      else goPrev();
+    }
+  };
+
+  return (
+    <article className="card-lift flex h-full flex-col justify-between rounded-2xl border border-[#E3E0D7] bg-[#FFFFFF] p-4">
+      <div>
+        {/* Swipeable Main Picture */}
+        <div
+          onPointerDown={handlePointerDown}
+          onPointerUp={handlePointerUp}
+          onPointerCancel={() => {
+            startXRef.current = null;
+          }}
+          className="group relative aspect-[4/3] w-full select-none overflow-hidden rounded-xl border border-[#E3E0D7] bg-[#EFECE6] touch-pan-y"
+        >
+          <button
+            type="button"
+            onClick={() => {
+              if (didSwipeRef.current) {
+                didSwipeRef.current = false;
+                return;
+              }
+              onOpenLightbox(place, activeIdx);
+            }}
+            aria-label={`Open ${place.name} photo ${activeIdx + 1}`}
+            className="block h-full w-full focus:outline-none"
+          >
+            <img
+              src={place.images[activeIdx]}
+              alt={`${place.name} ${activeIdx + 1}`}
+              draggable={false}
+              className="h-full w-full object-cover object-top transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+            />
+          </button>
+
+          {hasMultiple && (
+            <>
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  goPrev();
+                }}
+                aria-label={`Previous ${place.name} photo`}
+                className="absolute left-2 top-1/2 -translate-y-1/2 rounded-full bg-[#17191C]/70 p-1.5 text-[#F7F6F2] opacity-85 backdrop-blur-xs transition-all hover:bg-[#17191C] sm:opacity-0 sm:group-hover:opacity-100"
+              >
+                <ChevronLeft className="h-4 w-4" />
+              </button>
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  goNext();
+                }}
+                aria-label={`Next ${place.name} photo`}
+                className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full bg-[#17191C]/70 p-1.5 text-[#F7F6F2] opacity-85 backdrop-blur-xs transition-all hover:bg-[#17191C] sm:opacity-0 sm:group-hover:opacity-100"
+              >
+                <ChevronRight className="h-4 w-4" />
+              </button>
+
+              {/* Dot indicators */}
+              <div className="pointer-events-none absolute bottom-2.5 left-1/2 flex -translate-x-1/2 gap-1.5 rounded-full bg-[#17191C]/50 px-2 py-1 backdrop-blur-xs">
+                {place.images.map((_, idx) => (
+                  <span
+                    key={idx}
+                    className={`h-1.5 rounded-full transition-all ${
+                      idx === activeIdx ? "w-4 bg-[#FFFFFF]" : "w-1.5 bg-[#FFFFFF]/55"
+                    }`}
+                  />
+                ))}
+              </div>
+            </>
+          )}
+        </div>
+
+        {/* Title & Location */}
+        <div className="mt-3.5">
+          <h2 className="text-base font-semibold text-[#17191C]">{place.name}</h2>
+          <p className="mt-0.5 flex items-center gap-1 text-xs text-[#5E646E]">
+            <MapPin className="h-3 w-3 text-[#9A6E2F]" />
+            {place.location}
+          </p>
+        </div>
+      </div>
+
+      {/* Tap Thumbnail -> Switches Main Picture */}
+      {hasMultiple && (
+        <div className="mt-3.5 grid grid-cols-4 gap-2 border-t border-[#EFECE6] pt-3">
+          {place.images.map((src, idx) => {
+            const isSelected = idx === activeIdx;
+            return (
+              <button
+                key={src}
+                type="button"
+                onClick={() => setActiveIdx(idx)}
+                aria-label={`Show ${place.name} photo ${idx + 1} in main view`}
+                aria-pressed={isSelected}
+                className={`group overflow-hidden rounded-lg border-2 bg-[#F7F6F2] aspect-[4/3] transition-all ${
+                  isSelected
+                    ? "border-[#17191C] ring-1 ring-[#17191C]"
+                    : "border-[#E3E0D7] opacity-75 hover:border-[#9A9486] hover:opacity-100"
+                }`}
+              >
+                <img
+                  src={src}
+                  alt={`${place.name} ${idx + 1}`}
+                  className="h-full w-full object-cover object-top transition-transform duration-300 group-hover:scale-105"
+                />
+              </button>
+            );
+          })}
+        </div>
+      )}
+    </article>
+  );
+}
+
 export default function TravelGallery() {
   const [region, setRegion] = useState<(typeof REGIONS)[number]>("All");
   const [activePlace, setActivePlace] = useState<TravelPlace | null>(null);
   const [photoIdx, setPhotoIdx] = useState(0);
+  const modalStartXRef = useRef<number | null>(null);
 
   const filtered =
     region === "All"
@@ -77,67 +230,15 @@ export default function TravelGallery() {
       {/* Places Grid */}
       <div className="mt-7 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {filtered.map((place) => (
-          <article
+          <TravelCard
             key={place.slug}
-            className="card-lift flex h-full flex-col justify-between rounded-2xl border border-[#E3E0D7] bg-[#FFFFFF] p-4"
-          >
-            <div>
-              {/* Main Cover */}
-              <button
-                type="button"
-                onClick={() => openGallery(place, 0)}
-                className="group relative block w-full overflow-hidden rounded-xl border border-[#E3E0D7] bg-[#EFECE6] aspect-[4/3] focus:outline-none focus:ring-2 focus:ring-[#17191C]"
-              >
-                <img
-                  src={place.cover}
-                  alt={place.name}
-                  className="h-full w-full object-cover object-top transition-transform duration-500 ease-out group-hover:scale-[1.04]"
-                />
-                <span className="absolute top-2.5 right-2.5 inline-flex items-center gap-1 rounded-full bg-[#17191C]/85 px-2.5 py-1 font-mono-code text-[11px] font-medium text-[#F7F6F2] backdrop-blur-xs">
-                  <Images className="h-3 w-3" />
-                  {place.images.length}
-                </span>
-              </button>
-
-              {/* Title & Location */}
-              <div className="mt-3.5 flex items-start justify-between gap-2">
-                <div>
-                  <h2 className="text-base font-semibold text-[#17191C]">
-                    {place.name}
-                  </h2>
-                  <p className="mt-0.5 flex items-center gap-1 text-xs text-[#5E646E]">
-                    <MapPin className="h-3 w-3 text-[#9A6E2F]" />
-                    {place.location}
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            {/* Thumbnail Strip */}
-            {place.images.length > 1 && (
-              <div className="mt-3.5 grid grid-cols-4 gap-2 border-t border-[#EFECE6] pt-3">
-                {place.images.map((src, idx) => (
-                  <button
-                    key={src}
-                    type="button"
-                    onClick={() => openGallery(place, idx)}
-                    aria-label={`${place.name} photo ${idx + 1}`}
-                    className="group overflow-hidden rounded-lg border border-[#E3E0D7] bg-[#F7F6F2] aspect-[4/3] transition-all hover:border-[#17191C]"
-                  >
-                    <img
-                      src={src}
-                      alt={`${place.name} ${idx + 1}`}
-                      className="h-full w-full object-cover object-top transition-transform duration-300 group-hover:scale-105"
-                    />
-                  </button>
-                ))}
-              </div>
-            )}
-          </article>
+            place={place}
+            onOpenLightbox={openGallery}
+          />
         ))}
       </div>
 
-      {/* Multi-Photo Lightbox Modal */}
+      {/* Multi-Photo Lightbox Modal (also swipeable) */}
       {activePlace && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-[#111315]/90 p-4 backdrop-blur-sm"
@@ -156,10 +257,7 @@ export default function TravelGallery() {
                 <h3 className="text-base font-semibold text-[#F7F6F2]">
                   {activePlace.name}
                 </h3>
-                <p className="text-xs text-[#A5ABB5]">
-                  {activePlace.location} · Photo {photoIdx + 1} of{" "}
-                  {activePlace.images.length}
-                </p>
+                <p className="text-xs text-[#A5ABB5]">{activePlace.location}</p>
               </div>
               <button
                 type="button"
@@ -172,10 +270,26 @@ export default function TravelGallery() {
             </div>
 
             {/* Image Viewer */}
-            <div className="relative flex h-[68vh] items-center justify-center bg-[#0F1113] p-4">
+            <div
+              onPointerDown={(e) => {
+                modalStartXRef.current = e.clientX;
+              }}
+              onPointerUp={(e) => {
+                if (modalStartXRef.current === null || activePlace.images.length <= 1)
+                  return;
+                const diff = e.clientX - modalStartXRef.current;
+                modalStartXRef.current = null;
+                if (Math.abs(diff) > 40) {
+                  if (diff < 0) nextPhoto();
+                  else prevPhoto();
+                }
+              }}
+              className="relative flex h-[68vh] select-none items-center justify-center bg-[#0F1113] p-4 touch-pan-y"
+            >
               <img
                 src={activePlace.images[photoIdx]}
                 alt={`${activePlace.name} ${photoIdx + 1}`}
+                draggable={false}
                 className="max-h-full max-w-full rounded-lg object-contain"
               />
 

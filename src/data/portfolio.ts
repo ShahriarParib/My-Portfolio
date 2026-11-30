@@ -138,8 +138,6 @@ export const PROFILE = {
   headlineResearch: "NLP · LLM Safety · BanglaLLM",
   location: "Cumilla / Chattogram, Bangladesh",
   email: "shahriarhossain1837@gmail.com",
-  phone: "+8801533787619",
-  cvPath: "/Shahriars_cv.pdf",
   mainImage: "/images/main-picture.jpg",
   links: {
     github: "https://github.com/ShahriarParib",

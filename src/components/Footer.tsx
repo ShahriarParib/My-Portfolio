@@ -1,4 +1,4 @@
-import { Mail, Phone, MapPin, ArrowUpRight } from "lucide-react";
+import { Mail, MapPin, ArrowUpRight } from "lucide-react";
 import { PROFILE } from "@/data/portfolio";
 
 export default function Footer() {
@@ -15,13 +15,6 @@ export default function Footer() {
               >
                 <Mail className="h-3.5 w-3.5 text-[#9A6E2F]" />
                 {PROFILE.email}
-              </a>
-              <a
-                href={`tel:${PROFILE.phone}`}
-                className="inline-flex items-center gap-1.5 transition-colors hover:text-[#17191C]"
-              >
-                <Phone className="h-3.5 w-3.5 text-[#9A6E2F]" />
-                {PROFILE.phone}
               </a>
               <span className="inline-flex items-center gap-1.5">
                 <MapPin className="h-3.5 w-3.5 text-[#9A6E2F]" />

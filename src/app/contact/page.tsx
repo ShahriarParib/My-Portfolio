@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
-import { Mail, Phone, MapPin } from "lucide-react";
+import { Mail, MapPin } from "lucide-react";
 import PageHeader from "@/components/PageHeader";
 import ContactForm from "@/components/ContactForm";
 import { PROFILE } from "@/data/portfolio";
 
 export const metadata: Metadata = {
   title: "Contact",
-  description: "Contact Al Shahriar Hossain via email, phone, or message.",
+  description: "Contact Al Shahriar Hossain via email or message.",
 };
 
 export default function ContactPage() {
@@ -34,14 +34,6 @@ export default function ContactPage() {
                     >
                       <Mail className="h-4 w-4 shrink-0 text-[#9A6E2F]" />
                       <span className="break-all font-medium">{PROFILE.email}</span>
-                    </a>
-
-                    <a
-                      href={`tel:${PROFILE.phone}`}
-                      className="flex items-center gap-3 rounded-xl border border-[#E3E0D7] bg-[#F7F6F2] p-3.5 text-[#17191C] transition-colors hover:border-[#17191C]"
-                    >
-                      <Phone className="h-4 w-4 shrink-0 text-[#9A6E2F]" />
-                      <span className="font-medium">{PROFILE.phone}</span>
                     </a>
 
                     <div className="flex items-center gap-3 rounded-xl border border-[#E3E0D7] bg-[#F7F6F2] p-3.5 text-[#17191C]">
