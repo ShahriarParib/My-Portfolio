@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback, useRef } from "react";
+import { createPortal } from "react-dom";
 import { ChevronLeft, ChevronRight, MapPin, X } from "lucide-react";
 import { TRAVEL_PLACES, type TravelPlace } from "@/data/portfolio";
 
@@ -77,7 +78,7 @@ function TravelCard({ place, onOpenLightbox }: TravelCardProps) {
               src={place.images[activeIdx]}
               alt={`${place.name} ${activeIdx + 1}`}
               draggable={false}
-              className="h-full w-full object-cover object-top transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+              className="h-full w-full object-cover object-top transition-transform duration-500 ease-out [@media(hover:hover)]:group-hover:scale-[1.03]"
             />
           </button>
 
@@ -143,7 +144,7 @@ function TravelCard({ place, onOpenLightbox }: TravelCardProps) {
                 onClick={() => setActiveIdx(idx)}
                 aria-label={`Show ${place.name} photo ${idx + 1} in main view`}
                 aria-pressed={isSelected}
-                className={`group overflow-hidden rounded-lg border-2 bg-[#F7F6F2] aspect-[4/3] transition-all ${
+                className={`group overflow-hidden rounded-lg border-2 bg-[#F7F6F2] aspect-[4/3] transition-colors ${
                   isSelected
                     ? "border-[#17191C] ring-1 ring-[#17191C]"
                     : "border-[#E3E0D7] opacity-75 hover:border-[#9A9486] hover:opacity-100"
@@ -152,7 +153,7 @@ function TravelCard({ place, onOpenLightbox }: TravelCardProps) {
                 <img
                   src={src}
                   alt={`${place.name} ${idx + 1}`}
-                  className="h-full w-full object-cover object-top transition-transform duration-300 group-hover:scale-105"
+                  className="h-full w-full object-cover object-top"
                 />
               </button>
             );
@@ -164,10 +165,15 @@ function TravelCard({ place, onOpenLightbox }: TravelCardProps) {
 }
 
 export default function TravelGallery() {
+  const [mounted, setMounted] = useState(false);
   const [region, setRegion] = useState<(typeof REGIONS)[number]>("All");
   const [activePlace, setActivePlace] = useState<TravelPlace | null>(null);
   const [photoIdx, setPhotoIdx] = useState(0);
   const modalStartXRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   const filtered =
     region === "All"
@@ -195,13 +201,20 @@ export default function TravelGallery() {
 
   useEffect(() => {
     if (!activePlace) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") closeGallery();
       if (e.key === "ArrowLeft") prevPhoto();
       if (e.key === "ArrowRight") nextPhoto();
     };
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKey);
+    };
   }, [activePlace, closeGallery, prevPhoto, nextPhoto]);
 
   return (
@@ -218,7 +231,7 @@ export default function TravelGallery() {
               className={`rounded-full px-4 py-1.5 text-xs font-semibold transition-all duration-200 ${
                 active
                   ? "bg-[#17191C] text-[#F7F6F2]"
-                  : "border border-[#DCD8CE] bg-[#FFFFFF] text-[#464B54] hover:-translate-y-0.5 hover:border-[#17191C] hover:text-[#17191C]"
+                  : "border border-[#DCD8CE] bg-[#FFFFFF] text-[#464B54] hover:border-[#17191C] hover:text-[#17191C]"
               }`}
             >
               {item}
@@ -238,109 +251,114 @@ export default function TravelGallery() {
         ))}
       </div>
 
-      {/* Multi-Photo Lightbox Modal (also swipeable) */}
-      {activePlace && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#111315]/90 p-4 backdrop-blur-sm"
-          onClick={closeGallery}
-          role="dialog"
-          aria-modal="true"
-          aria-label={activePlace.name}
-        >
+      {/* Multi-Photo Lightbox Modal rendered cleanly at document.body */}
+      {mounted &&
+        activePlace &&
+        createPortal(
           <div
-            className="relative w-full max-w-4xl overflow-hidden rounded-2xl border border-[#343942] bg-[#17191C] shadow-2xl"
-            onClick={(e) => e.stopPropagation()}
+            className="fixed inset-0 z-50 flex h-[100dvh] w-screen items-center justify-center bg-[#111315]/90 p-3 sm:p-4 backdrop-blur-sm"
+            onClick={closeGallery}
+            role="dialog"
+            aria-modal="true"
+            aria-label={activePlace.name}
           >
-            {/* Header */}
-            <div className="flex items-center justify-between border-b border-[#2C3038] px-5 py-3.5">
-              <div>
-                <h3 className="text-base font-semibold text-[#F7F6F2]">
-                  {activePlace.name}
-                </h3>
-                <p className="text-xs text-[#A5ABB5]">{activePlace.location}</p>
-              </div>
-              <button
-                type="button"
-                onClick={closeGallery}
-                aria-label="Close gallery"
-                className="rounded-lg border border-[#343942] bg-[#22262C] p-1.5 text-[#E5E3DC] transition-colors hover:bg-[#F7F6F2] hover:text-[#17191C]"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-
-            {/* Image Viewer */}
             <div
-              onPointerDown={(e) => {
-                modalStartXRef.current = e.clientX;
-              }}
-              onPointerUp={(e) => {
-                if (modalStartXRef.current === null || activePlace.images.length <= 1)
-                  return;
-                const diff = e.clientX - modalStartXRef.current;
-                modalStartXRef.current = null;
-                if (Math.abs(diff) > 40) {
-                  if (diff < 0) nextPhoto();
-                  else prevPhoto();
-                }
-              }}
-              className="relative flex h-[68vh] select-none items-center justify-center bg-[#0F1113] p-4 touch-pan-y"
+              className="relative flex max-h-[90dvh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-[#343942] bg-[#17191C] shadow-2xl"
+              onClick={(e) => e.stopPropagation()}
             >
-              <img
-                src={activePlace.images[photoIdx]}
-                alt={`${activePlace.name} ${photoIdx + 1}`}
-                draggable={false}
-                className="max-h-full max-w-full rounded-lg object-contain"
-              />
+              {/* Header */}
+              <div className="flex shrink-0 items-center justify-between border-b border-[#2C3038] px-4 py-3 sm:px-5 sm:py-3.5">
+                <div className="min-w-0 pr-4">
+                  <h3 className="truncate text-sm font-semibold text-[#F7F6F2] sm:text-base">
+                    {activePlace.name}
+                  </h3>
+                  <p className="truncate text-xs text-[#A5ABB5]">
+                    {activePlace.location}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={closeGallery}
+                  aria-label="Close gallery"
+                  className="shrink-0 rounded-lg border border-[#343942] bg-[#22262C] p-1.5 text-[#E5E3DC] transition-colors hover:bg-[#F7F6F2] hover:text-[#17191C]"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
 
+              {/* Image Viewer */}
+              <div
+                onPointerDown={(e) => {
+                  modalStartXRef.current = e.clientX;
+                }}
+                onPointerUp={(e) => {
+                  if (modalStartXRef.current === null || activePlace.images.length <= 1)
+                    return;
+                  const diff = e.clientX - modalStartXRef.current;
+                  modalStartXRef.current = null;
+                  if (Math.abs(diff) > 40) {
+                    if (diff < 0) nextPhoto();
+                    else prevPhoto();
+                  }
+                }}
+                className="relative flex flex-1 select-none items-center justify-center overflow-hidden bg-[#0F1113] p-3 sm:p-4 touch-pan-y"
+              >
+                <img
+                  src={activePlace.images[photoIdx]}
+                  alt={`${activePlace.name} ${photoIdx + 1}`}
+                  draggable={false}
+                  className="max-h-[62dvh] w-auto max-w-full rounded-lg object-contain"
+                />
+
+                {activePlace.images.length > 1 && (
+                  <>
+                    <button
+                      type="button"
+                      onClick={prevPhoto}
+                      aria-label="Previous photo"
+                      className="absolute left-2.5 top-1/2 -translate-y-1/2 rounded-full border border-[#343942] bg-[#17191C]/85 p-2 text-[#F7F6F2] transition-colors hover:bg-[#F7F6F2] hover:text-[#17191C]"
+                    >
+                      <ChevronLeft className="h-5 w-5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={nextPhoto}
+                      aria-label="Next photo"
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-full border border-[#343942] bg-[#17191C]/85 p-2 text-[#F7F6F2] transition-colors hover:bg-[#F7F6F2] hover:text-[#17191C]"
+                    >
+                      <ChevronRight className="h-5 w-5" />
+                    </button>
+                  </>
+                )}
+              </div>
+
+              {/* Modal Thumbnails */}
               {activePlace.images.length > 1 && (
-                <>
-                  <button
-                    type="button"
-                    onClick={prevPhoto}
-                    aria-label="Previous photo"
-                    className="absolute left-3 top-1/2 -translate-y-1/2 rounded-full border border-[#343942] bg-[#17191C]/85 p-2 text-[#F7F6F2] transition-colors hover:bg-[#F7F6F2] hover:text-[#17191C]"
-                  >
-                    <ChevronLeft className="h-5 w-5" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={nextPhoto}
-                    aria-label="Next photo"
-                    className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full border border-[#343942] bg-[#17191C]/85 p-2 text-[#F7F6F2] transition-colors hover:bg-[#F7F6F2] hover:text-[#17191C]"
-                  >
-                    <ChevronRight className="h-5 w-5" />
-                  </button>
-                </>
+                <div className="flex shrink-0 justify-center gap-2 overflow-x-auto border-t border-[#2C3038] bg-[#17191C] px-4 py-2.5 sm:py-3">
+                  {activePlace.images.map((src, idx) => (
+                    <button
+                      key={src}
+                      type="button"
+                      onClick={() => setPhotoIdx(idx)}
+                      className={`h-11 w-14 shrink-0 overflow-hidden rounded-lg border-2 transition-all sm:h-12 sm:w-16 ${
+                        idx === photoIdx
+                          ? "border-[#F7F6F2] opacity-100"
+                          : "border-transparent opacity-50 hover:opacity-85"
+                      }`}
+                    >
+                      <img
+                        src={src}
+                        alt={`${activePlace.name} thumbnail ${idx + 1}`}
+                        className="h-full w-full object-cover object-top"
+                      />
+                    </button>
+                  ))}
+                </div>
               )}
             </div>
-
-            {/* Modal Thumbnails */}
-            {activePlace.images.length > 1 && (
-              <div className="flex justify-center gap-2 border-t border-[#2C3038] bg-[#17191C] px-4 py-3">
-                {activePlace.images.map((src, idx) => (
-                  <button
-                    key={src}
-                    type="button"
-                    onClick={() => setPhotoIdx(idx)}
-                    className={`h-12 w-16 overflow-hidden rounded-lg border-2 transition-all ${
-                      idx === photoIdx
-                        ? "border-[#F7F6F2] opacity-100"
-                        : "border-transparent opacity-50 hover:opacity-85"
-                    }`}
-                  >
-                    <img
-                      src={src}
-                      alt={`${activePlace.name} thumbnail ${idx + 1}`}
-                      className="h-full w-full object-cover object-top"
-                    />
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
-        </div>
-      )}
+          </div>,
+          document.body
+        )}
     </div>
   );
 }

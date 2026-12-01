@@ -28,16 +28,16 @@ export default function ZoomableImage({
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className={`group relative flex w-full items-center justify-center overflow-hidden rounded-xl border border-[#E3E0D7] bg-[#F7F6F2] text-left transition-all duration-300 hover:border-[#B8B2A4] hover:shadow-sm focus:outline-none focus:ring-2 focus:ring-[#17191C] ${aspectClass}`}
+        className={`group relative flex w-full items-center justify-center overflow-hidden rounded-xl border border-[#E3E0D7] bg-[#F7F6F2] text-left transition-colors duration-200 hover:border-[#B8B2A4] focus:outline-none focus:ring-2 focus:ring-[#17191C] ${aspectClass}`}
       >
         <img
           src={src}
           alt={alt}
-          className={`h-full w-full transition-transform duration-500 ease-out group-hover:scale-[1.03] ${objectPosition} ${
+          className={`h-full w-full transition-transform duration-500 ease-out [@media(hover:hover)]:group-hover:scale-[1.03] ${objectPosition} ${
             fit === "contain" ? "object-contain p-2" : "object-cover"
           }`}
         />
-        <span className="absolute bottom-2.5 right-2.5 inline-flex items-center gap-1.5 rounded-full bg-[#17191C]/85 px-3 py-1 text-[11px] font-medium text-[#F7F6F2] shadow-sm transition-all duration-200 group-hover:-translate-y-0.5 group-hover:bg-[#17191C]">
+        <span className="absolute bottom-2.5 right-2.5 inline-flex items-center gap-1.5 rounded-full bg-[#17191C]/85 px-3 py-1 text-[11px] font-medium text-[#F7F6F2] shadow-sm transition-colors duration-200 group-hover:bg-[#17191C]">
           <Maximize2 className="h-3 w-3" />
           View
         </span>
