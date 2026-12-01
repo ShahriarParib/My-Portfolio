@@ -10,97 +10,99 @@ export const metadata: Metadata = {
 };
 
 export default function ActivitiesPage() {
-  const committeePosters = ACTIVITIES.filter((a) => Boolean(a.poster));
-  const galleryItems = ACTIVITIES.flatMap((a) =>
-    (a.images ?? []).map((img) => ({
-      ...img,
-      organization: a.organization,
-    }))
-  );
+  const withMedia = ACTIVITIES.filter((a) => a.poster || (a.images && a.images.length > 0));
+  const textOnly = ACTIVITIES.filter((a) => !a.poster && (!a.images || a.images.length === 0));
 
   return (
     <div className="animate-fade-up">
       <PageHeader title="Co-Curricular Activities" />
 
-      {/* Roles */}
+      {/* Roles paired directly with their own photos/posters */}
       <section className="border-b border-[#E3E0D7] bg-[#F7F6F2]">
         <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+          <div className="grid gap-6 md:grid-cols-2">
+            {withMedia.map((act) => {
+              const photos = [
+                ...(act.poster
+                  ? [
+                      {
+                        src: act.poster,
+                        caption: `${act.role} — ${act.organization}`,
+                        fit: "contain" as const,
+                      },
+                    ]
+                  : []),
+                ...(act.images ?? []).map((img) => ({
+                  src: img.src,
+                  caption: img.caption,
+                  fit: "cover" as const,
+                })),
+              ];
+              const isMulti = photos.length > 1;
+
+              return (
+                <article
+                  key={`${act.role}-${act.organization}`}
+                  className={`card-lift flex h-full flex-col justify-between rounded-2xl border border-[#E3E0D7] bg-[#FFFFFF] p-5 sm:p-6 ${
+                    isMulti ? "md:col-span-2" : ""
+                  }`}
+                >
+                  <div>
+                    <h2 className="text-lg font-semibold text-[#17191C]">
+                      {act.role}
+                    </h2>
+                    <p className="mt-0.5 text-sm text-[#464B54]">
+                      {act.organization}
+                    </p>
+                  </div>
+
+                  <div
+                    className={`mt-4 grid gap-4 ${
+                      isMulti ? "sm:grid-cols-3" : ""
+                    }`}
+                  >
+                    {photos.map((photo) => (
+                      <div key={photo.src}>
+                        <ZoomableImage
+                          src={photo.src}
+                          alt={photo.caption}
+                          subtitle={act.organization}
+                          aspectClass={isMulti ? "aspect-[3/4]" : "aspect-square"}
+                          objectPosition="object-top"
+                          fit={photo.fit}
+                        />
+                        {isMulti && (
+                          <p className="mt-2 text-xs text-[#525862]">
+                            {photo.caption}
+                          </p>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* Other Leadership & Society Roles */}
+      <section className="bg-[#FFFFFF]">
+        <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
           <h2 className="text-xl font-semibold text-[#17191C]">
-            Leadership & Volunteering
+            Other Roles &amp; Memberships
           </h2>
 
           <div className="mt-5 grid gap-4 md:grid-cols-2">
-            {ACTIVITIES.map((act) => (
+            {textOnly.map((act) => (
               <div
                 key={`${act.role}-${act.organization}`}
-                className="card-lift rounded-2xl border border-[#E3E0D7] bg-[#FFFFFF] p-5"
+                className="card-lift rounded-2xl border border-[#E3E0D7] bg-[#F7F6F2] p-5"
               >
                 <h3 className="text-base font-semibold text-[#17191C]">
                   {act.role}
                 </h3>
                 <p className="mt-1 text-sm text-[#464B54]">{act.organization}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Executive Committee Posters */}
-      <section className="border-b border-[#E3E0D7] bg-[#FFFFFF]">
-        <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-          <h2 className="text-xl font-semibold text-[#17191C]">
-            Executive Committee
-          </h2>
-
-          <div className="mt-5 grid gap-6 md:grid-cols-3">
-            {committeePosters.map((act) => (
-              <div
-                key={act.organization}
-                className="card-lift flex h-full flex-col justify-between rounded-2xl border border-[#E3E0D7] bg-[#F7F6F2] p-4"
-              >
-                {act.poster && (
-                  <ZoomableImage
-                    src={act.poster}
-                    alt={`${act.role} — ${act.organization}`}
-                    subtitle={`${act.organization} (2026–2027)`}
-                    aspectClass="aspect-[4/5]"
-                    fit="contain"
-                  />
-                )}
-                <div className="mt-3">
-                  <p className="text-sm font-semibold text-[#17191C]">{act.role}</p>
-                  <p className="text-xs text-[#525862]">{act.organization}</p>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Volunteering Photos */}
-      <section className="bg-[#F7F6F2]">
-        <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-          <h2 className="text-xl font-semibold text-[#17191C]">
-            Volunteering & Events
-          </h2>
-
-          <div className="mt-5 grid gap-6 md:grid-cols-3">
-            {galleryItems.map((item) => (
-              <div
-                key={item.src}
-                className="card-lift flex h-full flex-col justify-between rounded-2xl border border-[#E3E0D7] bg-[#FFFFFF] p-4"
-              >
-                <ZoomableImage
-                  src={item.src}
-                  alt={item.caption}
-                  subtitle={item.organization}
-                  aspectClass="aspect-[3/4]"
-                  objectPosition="object-top"
-                  fit="cover"
-                />
-                <p className="mt-3 text-xs font-medium text-[#17191C]">
-                  {item.caption}
-                </p>
               </div>
             ))}
           </div>

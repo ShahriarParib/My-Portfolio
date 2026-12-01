@@ -106,7 +106,7 @@ export default function ExperiencePage() {
                       </div>
                     </div>
 
-                    {item.location && !item.image && (
+                    {item.location && (
                       <span className="inline-flex items-center gap-1.5 text-xs text-[#525862]">
                         <MapPin className="h-3.5 w-3.5 text-[#9A6E2F]" />
                         {item.location}
@@ -146,10 +146,14 @@ export default function ExperiencePage() {
                   <div className="lg:col-span-5">
                     <ZoomableImage
                       src={item.image}
-                      alt={item.title}
-                      subtitle={item.serialNo ? `Serial: ${item.serialNo}` : undefined}
+                      alt={`${item.organization} — ${item.title}`}
+                      subtitle={
+                        item.serialNo
+                          ? `Serial: ${item.serialNo}`
+                          : `${item.organization} · ${item.duration}`
+                      }
                       aspectClass="aspect-[4/3]"
-                      fit="contain"
+                      fit={item.fit ?? "contain"}
                     />
                   </div>
                 )}

@@ -36,6 +36,7 @@ export interface TrainingItem {
   issuedDate?: string;
   serialNo?: string;
   image?: string;
+  fit?: "cover" | "contain";
   topics: string[];
 }
 
@@ -249,6 +250,8 @@ export const TRAINING_AND_ATTACHMENT: TrainingItem[] = [
     location: "Dhaka, Bangladesh",
     program: "AI, Machine Learning, Image Processing & Data Analytics",
     duration: "3 Weeks",
+    image: "/images/brain-machine-attachment.jpg",
+    fit: "cover",
     topics: [
       "Artificial Intelligence",
       "Machine Learning",
@@ -267,6 +270,7 @@ export const TRAINING_AND_ATTACHMENT: TrainingItem[] = [
     issuedDate: "23 Jun 2026",
     serialNo: "EDGE-DSTS-119-11851-00002",
     image: "/images/edge-certificate.jpg",
+    fit: "contain",
     topics: [
       "ASP.NET Core",
       "C#.NET",
