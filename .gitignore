@@ -37,6 +37,7 @@ next-env.d.ts
 
 # raw source files at root (production copies live in /public)
 /*.jpg
+/*.png
 /*.pdf
 /Club Images/
 /Travel images/
