@@ -293,6 +293,7 @@ export const PUBLICATIONS: PublicationItem[] = [
     doi: "10.1109/IATMSI68868.2026.11466157",
     doiUrl: "https://doi.org/10.1109/IATMSI68868.2026.11466157",
     tags: ["LightGBM", "SHAP", "Satellite Climate Data"],
+    coAuthors: "Al Shahriar Hossain, Mahfuzulhoq Chowdhury",
     presentationDetails: "ABV-IIITM Gwalior, India · 12–14 March 2026 · Paper ID: 1027",
     certificateNo: "IATMSI-2026/PPO/109",
     image: "/images/iatmsi-certificate.jpg",
@@ -309,7 +310,7 @@ export const PUBLICATIONS: PublicationItem[] = [
     tags: ["Explainable ML", "Ensemble Stacking", "Multiclass"],
     coAuthors:
       "Mahfuzulhoq Chowdhury, Payel Sen, Al Shahriar Hossain, Rehena Sultana, Md. Naimul Islam Asif, Sumaiya Zaman",
-    presentationDetails: "MMCOE Pune · IEEE Pune Section · 24–25 April 2026",
+    presentationDetails: "MMCOE Pune, India · IEEE Pune Section · 24–25 April 2026",
     image: "/images/icsft-certificate.jpg",
   },
   {
@@ -322,6 +323,9 @@ export const PUBLICATIONS: PublicationItem[] = [
     doi: "10.1109/ICCPCT70290.2026.11654848",
     doiUrl: "https://doi.org/10.1109/ICCPCT70290.2026.11654848",
     tags: ["LightGBM", "RFE", "Geospatial Dataset", "SHAP"],
+    coAuthors:
+      "Al Shahriar Hossain, Yeaish Jahan Turj, Kahakashan Ashraf, Mahfuzulhoq Chowdhury",
+    presentationDetails: "Kollam, India · 6–7 August 2026",
   },
   {
     id: "ICDSBS-2026",
@@ -332,6 +336,9 @@ export const PUBLICATIONS: PublicationItem[] = [
     doi: "10.1109/ICDSBS69077.2026.11634833",
     doiUrl: "https://doi.org/10.1109/ICDSBS69077.2026.11634833",
     tags: ["Ensemble Learning", "Explainable AI", "Feature Engineering"],
+    coAuthors:
+      "Mahfuzulhoq Chowdhury, Md. Yeasin, Saklain Abdullah, Payel Sen, Suriaya Perven, Al Shahriar Hossain",
+    presentationDetails: "Singapore · 5–6 May 2026",
   },
 ];
 
