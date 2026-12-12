@@ -18,7 +18,6 @@ Personal multi-page portfolio of **Al Shahriar Hossain**, built with **Next.js 1
 | `/achievements` | **Achievements** | AI Hackathon 3rd Prize, National Science Carnival, Math & Physics Olympiads, and HSC/SSC Board Merit Scholarships |
 | `/certifications` | **Certifications** | Filterable gallery of credentials from Bangladesh Computer Society, Microsoft, LinkedIn Learning, and Sololearn |
 | `/activities` | **Activities** | Co-curricular leadership roles, Executive Committee announcements, and volunteering photos (Prodip School, NHSPC 2026) |
-| `/travelling` | **Travelling** | Interactive region-filtered travel gallery across Bandarban, Sylhet, and Chattogram with swipeable cards and full-screen lightbox |
 | `/contact` | **Contact** | Email, location, and message composer |
 
 ---

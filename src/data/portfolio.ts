@@ -128,7 +128,6 @@ export const NAV_ITEMS: NavItem[] = [
   { label: "Achievements", href: "/achievements" },
   { label: "Certifications", href: "/certifications" },
   { label: "Activities", href: "/activities" },
-  { label: "Travelling", href: "/travelling" },
   { label: "Contact", href: "/contact" },
 ];
 
